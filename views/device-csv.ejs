@@ -3,11 +3,11 @@
 <% if (message) { %><div class="notice" role="status"><%= message %></div><% } %>
 <% if (mustChange) { %>
 <section class="panel">
-  <h2>Change the default administrator password</h2>
-  <p>Set a unique administrator password before importing or exporting devices.</p>
+  <h2>Default administrator password in use</h2>
+  <p>You can import/export devices now. Change the default password when ready; keep this monitor on a trusted network.</p>
   <a class="button" href="/settings/wordpress">Change administrator login</a>
 </section>
-<% } else { %>
+<% } %>
 <section class="panel">
   <div class="panel-title">
     <h2>CSV files</h2>
@@ -70,4 +70,3 @@
 </section>
 <% } %>
 <script src="/device-csv.js" defer></script>
-<% } %>

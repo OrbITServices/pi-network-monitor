@@ -9,17 +9,14 @@ const TTL = 10 * 60 * 1000;
 
 router.use(admin.requireAdmin);
 router.use((req, res, next) => {
-  if (req.wpLogin.mustChange) {
-    return res.status(403).render('device-csv', { title: 'Bulk Device Import / Export',
-      settings: getSettings(), mustChange: true, message: '', preview: null, result: null });
-  }
+  res.locals.mustChange = req.wpLogin.mustChange;
   req.csvSession = admin.get(req);
   next();
 });
 
 function render(res, { message = '', preview = null, result = null, status = 200 } = {}) {
   return res.status(status).render('device-csv', { title: 'Bulk Device Import / Export',
-    settings: getSettings(), mustChange: false, message, preview, result });
+    settings: getSettings(), message, preview, result });
 }
 function storePreview(req, records, update, rows) {
   const preview = { token: crypto.randomBytes(32).toString('hex'), expires: Date.now() + TTL,

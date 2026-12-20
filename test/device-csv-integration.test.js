@@ -91,9 +91,10 @@ test('administrator route protects preview, commit and downloads; confirmation i
     assert.equal((await post('/preview',{csv:rows})).status,303);
     assert.equal((await post('/commit',{token:'fake'})).status,303);
     cookie = (await call(origin+'/settings/test-login',{method:'POST'})).headers.get('set-cookie').split(';')[0];
-    assert.equal((await call(base+'/export',{headers:{Cookie:cookie}})).status,403);
-    login.change('admin','test-unique-password');
-    cookie = (await call(origin+'/settings/test-login',{method:'POST'})).headers.get('set-cookie').split(';')[0];
+    const defaultPage = await call(base,{headers:{Cookie:cookie}});
+    assert.equal(defaultPage.status,200);
+    assert.match(await defaultPage.text(),/Default administrator password in use/);
+    assert.equal((await call(base+'/export',{headers:{Cookie:cookie}})).status,200);
     assert.equal((await post('/preview',{csv:rows},false)).status,403);
     const template = await call(base+'/template',{headers:{Cookie:cookie}});
     assert.equal(template.status,200);
@@ -110,6 +111,12 @@ test('administrator route protects preview, commit and downloads; confirmation i
     const exported = await call(base+'/export',{headers:{Cookie:cookie}});
     assert.equal(exported.status,200);
     assert.equal(csv.validate(csv.parseCsv(await exported.text())[0]).ip,'192.168.1.2');
+    login.change('admin','test-unique-password');
+    assert.equal((await call(base,{headers:{Cookie:cookie}})).status,303);
+    cookie = (await call(origin+'/settings/test-login',{method:'POST'})).headers.get('set-cookie').split(';')[0];
+    const changedPage = await call(base,{headers:{Cookie:cookie}});
+    assert.equal(changedPage.status,200);
+    assert.doesNotMatch(await changedPage.text(),/Default administrator password in use/);
   } finally {
     await new Promise(resolve=>server.close(resolve));
     db.close();

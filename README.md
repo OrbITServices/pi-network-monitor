@@ -91,8 +91,9 @@ Keep `.env` out of Git. Use `.env.example` for safe defaults only.
 ## Bulk CSV device import and export
 
 Open **Devices → Manage CSV Devices** and sign in with the existing
-administrator account. A unique password (not the factory default) is required.
-Use HTTPS on a trusted network.
+administrator account. The factory default is accepted, with a reminder to
+change it. Use HTTPS on a trusted network and change the default password
+before exposing the monitor to untrusted networks.
 
 Download the template, fill it in, save as UTF-8 CSV and upload it (or paste the
 CSV). The template uses these columns:
