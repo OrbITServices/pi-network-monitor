@@ -45,7 +45,7 @@ router.post('/advanced/test-email', requireWpPassword, async (req, res) => {
 
 function safeNext(value) {
   const next=String(value||'');
-  return /^\/settings\/(advanced|wordpress|security)(?:[?#].*)?$/.test(next) ? next : '/settings/advanced';
+  return /^\/settings\/(advanced|wordpress|security|device-csv)(?:[?#].*)?$/.test(next) ? next : '/settings/advanced';
 }
 router.get('/login',(req,res)=>{
   res.set('Cache-Control','no-store');
@@ -166,3 +166,4 @@ router.get('/security', requireWpPassword, async (req, res) => {
   }
 });
 module.exports = router;
+

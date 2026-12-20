@@ -1,0 +1,73 @@
+<%- include('partials/header', { title: 'Bulk Device Import / Export' }) %>
+<p><a class="button secondary" href="/devices">Back to Devices</a></p>
+<% if (message) { %><div class="notice" role="status"><%= message %></div><% } %>
+<% if (mustChange) { %>
+<section class="panel">
+  <h2>Change the default administrator password</h2>
+  <p>Set a unique administrator password before importing or exporting devices.</p>
+  <a class="button" href="/settings/wordpress">Change administrator login</a>
+</section>
+<% } else { %>
+<section class="panel">
+  <div class="panel-title">
+    <h2>CSV files</h2>
+    <form action="/settings/logout" method="post"><button class="button secondary" type="submit">Log out</button></form>
+  </div>
+  <p><a class="button secondary" href="/settings/device-csv/template">Download CSV template</a>
+    <a class="button secondary" href="/settings/device-csv/export">Export existing devices</a></p>
+  <p>Export contains device configuration, not alert history or passwords. Use HTTPS for administrative tasks.</p>
+  <form method="post" action="/settings/device-csv/preview" id="csv-form">
+    <label for="csv-file">Choose a UTF-8 CSV file (up to 500 devices, 100 KB)</label>
+    <input type="file" id="csv-file" accept=".csv,text/csv,text/plain">
+    <p id="csv-file-status" role="status"></p>
+    <label for="csv-input">CSV contents (you can also paste directly)</label>
+    <textarea id="csv-input" name="csv" rows="7" required class="csv-input" placeholder="name,ip,mac,check_type,check_port,monitored"></textarea>
+    <p>ARP requires a MAC; IP is optional. Ping and TCP require an IP; TCP also requires a port. Set monitored to 1 or 0 (default 1).</p>
+    <label for="csv-duplicates">Existing devices
+      <select id="csv-duplicates" name="duplicates">
+        <option value="skip">Skip duplicates (recommended)</option>
+        <option value="update">Update matching devices' name and monitoring configuration</option>
+      </select>
+    </label>
+    <p>Conflicting identities are always skipped. Updates retain existing IP, MAC, status and alert history.</p>
+    <button class="button" type="submit" id="csv-preview-button">Preview Import</button>
+  </form>
+</section>
+<% if (preview) { %>
+<section class="panel">
+  <h2>Import preview</h2>
+  <p><strong><%= preview.counts.add %></strong> new · <strong><%= preview.counts.update %></strong> updates · <strong><%= preview.counts.skipped %></strong> skipped · <strong><%= preview.counts.invalid %></strong> invalid</p>
+  <p>No changes have been made. Invalid and skipped rows will not be imported.</p>
+  <div class="csv-preview-wrap">
+    <table>
+      <thead><tr><th>Line</th><th>Name</th><th>IP</th><th>MAC</th><th>Method</th><th>Port</th><th>Monitor</th><th>Result</th></tr></thead>
+      <tbody>
+      <% preview.rows.forEach(r => { const d = r.device || {}; %>
+        <tr>
+          <td><%= r.line %></td><td><%= d.name || '—' %></td><td><%= d.ip || '—' %></td><td><%= d.mac || '—' %></td>
+          <td><%= d.check_type || '—' %></td><td><%= d.check_port || '—' %></td>
+          <td><%= r.status === 'invalid' ? '—' : (d.monitored ? 'On' : 'Off') %></td>
+          <td><strong><%= r.status %></strong>: <%= r.reason %></td>
+        </tr>
+      <% }); %>
+      </tbody>
+    </table>
+  </div>
+  <% if (preview.counts.add + preview.counts.update > 0) { %>
+    <form method="post" action="/settings/device-csv/commit">
+      <input type="hidden" name="token" value="<%= preview.token %>">
+      <button class="button" type="submit">Confirm <%= preview.counts.add + preview.counts.update %> device changes</button>
+      <a class="button secondary" href="/settings/device-csv">Cancel</a>
+    </form>
+  <% } else { %><p>Nothing to import. Correct the CSV or choose a different duplicate option.</p><% } %>
+</section>
+<% } %>
+<% if (result) { %>
+<section class="panel">
+  <h2>Import results</h2>
+  <p><%= result.add %> added · <%= result.update %> updated · <%= result.skipped %> skipped · <%= result.invalid %> invalid</p>
+  <a class="button" href="/devices">View devices</a>
+</section>
+<% } %>
+<script src="/device-csv.js" defer></script>
+<% } %>

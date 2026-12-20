@@ -15,6 +15,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(expressLayouts);
 app.set('layout', 'layout');
+app.use('/settings/device-csv', require('./routes/device-csv'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
@@ -35,3 +36,4 @@ require('./services/security-alerts').start();
 app.listen(PORT, process.env.HOST || '0.0.0.0', () => {
   console.log(`${process.env.APP_NAME || 'Pi Network Monitor'} running on port ${PORT}`);
 });
+
