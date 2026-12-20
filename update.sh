@@ -1,15 +1,9 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 cd "$(dirname "$0")"
-
 echo "Updating Pi Network Monitor..."
-git pull
-npm install --omit=dev
-
-if systemctl list-units --full -all | grep -q "pi-network-monitor.service"; then
-  sudo systemctl restart pi-network-monitor
-  echo "Service restarted."
-else
-  echo "Updated. Service not installed, restart the app manually."
-fi
+git pull --ff-only origin main
+# Run the freshly pulled implementation (rather than the remainder of the
+# pre-update script) so subsequent changes take effect on this very run.
+exec bash scripts/apply-update.sh

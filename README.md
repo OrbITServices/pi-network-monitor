@@ -59,8 +59,29 @@ sudo systemctl status pi-network-monitor
 
 ```bash
 cd /opt/pi-network-monitor
-./update.sh
+git pull --ff-only origin main && bash update.sh
 ```
+
+The first pull installs the updated updater itself. On subsequent releases
+`bash update.sh` is sufficient.
+
+The updater restarts the monitor and repairs the standard local Caddy setup
+when Caddy is installed. It detects the Pi's current short hostname and active
+LAN IPv4 addresses, generates internal TLS certificates for the detected host
+and IPs, and serves HTTP on port 80 and HTTPS on port 443, both proxying to
+`127.0.0.1:3000`. Existing local DNS aliases are retained. A later run refreshes
+the IP list if DHCP has changed it.
+
+The Caddyfile is validated before replacement, backed up, and restored if the
+reload fails. Custom/multi-site Caddyfiles, public certificates and manually
+supplied PEM certificates are left alone. The updater does not alter firewall
+rules, Node's bind address, or existing monitoring data. When Caddy is absent
+it reports that the repair was skipped. Make sure your LAN permits TCP 80 and
+443, and trust Caddy's internal CA on administrator PCs if needed. HTTP does
+not encrypt passwords; use HTTPS for sign-in and administration.
+
+To test the HTTPS repair logic without changing the host's Caddy setup:
+`python3 -m unittest discover -s test -p 'test_https_repair.py'`.
 
 ## Notes
 
