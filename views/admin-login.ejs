@@ -1,7 +1,7 @@
-<%- include('partials/header', { title: 'Administrator Login' }) %>
+<header class="page-header"><h1>Orb Network Monitor</h1></header>
 <section class="panel" style="max-width:520px;margin:30px auto;padding:30px">
- <h2>Sign in to Advanced Settings</h2>
- <p style="color:#94a3b8">Administrator access automatically locks after 15 minutes of inactivity.</p>
+ <h2>Sign in to Orb Monitor</h2>
+ <p style="color:#94a3b8">Dashboard access automatically locks after 15 minutes of inactivity.</p>
  <% if (message) { %><div class="notice"><%= message %></div><% } %>
  <form method="post" action="/settings/login" class="settings-form" style="display:flex;flex-direction:column;gap:18px">
   <input type="hidden" name="next" value="<%= next %>">

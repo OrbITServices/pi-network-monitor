@@ -88,6 +88,29 @@ To test the HTTPS repair logic without changing the host's Caddy setup:
 Keep `.env` out of Git. Use `.env.example` for safe defaults only.
 
 
+## Dashboard authentication
+
+All dashboard pages (Dashboard, Devices, Alerts, Settings and CSV tools) and
+device/settings mutations require an administrator session. Sign in using the
+same credentials previously used for Advanced Settings and WordPress Reporting.
+No password reset is required. Change the credentials under
+Settings → Configure WordPress Reporting → Change Administrator Login.
+
+The session is stored in a site-wide HttpOnly, SameSite cookie (Secure when
+using HTTPS), locks after 15 minutes of inactivity, and expires after eight
+hours or when the service restarts. The sidebar Log out button revokes the
+session. Changing the password invalidates existing sessions. After ten failed
+login attempts from the same client in five minutes, further attempts are
+temporarily blocked. Mutating requests must originate from the same site.
+
+Only the login page, its stylesheet, and the lightweight `/health` endpoint
+are accessible without signing in. The monitor and outbound WordPress reporting
+continue independently of browser login.
+
+Factory-default credentials remain accepted for existing installations, but
+they are publicly known. Change them before allowing untrusted clients access.
+Use HTTPS for credentials and keep HTTP on a trusted local network only.
+
 ## Bulk CSV device import and export
 
 Open **Devices → Manage CSV Devices** and sign in with the existing

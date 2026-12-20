@@ -15,6 +15,7 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(expressLayouts);
 app.set('layout', 'layout');
+app.use(require('./services/admin-session').dashboardGate);
 app.use('/settings/device-csv', require('./routes/device-csv'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -29,11 +30,13 @@ app.get('/health', (req, res) => {
   res.json({ ok: true, app: process.env.APP_NAME || 'Pi Network Monitor', version: '1.0.0' });
 });
 
-monitor.start();
-require('./services/wordpress-reporting').start();
-require('./services/security-alerts').start();
-
-app.listen(PORT, process.env.HOST || '0.0.0.0', () => {
-  console.log(`${process.env.APP_NAME || 'Pi Network Monitor'} running on port ${PORT}`);
-});
+if (require.main === module) {
+  monitor.start();
+  require('./services/wordpress-reporting').start();
+  require('./services/security-alerts').start();
+  app.listen(PORT, process.env.HOST || '0.0.0.0', () => {
+    console.log(`${process.env.APP_NAME || 'Pi Network Monitor'} running on port ${PORT}`);
+  });
+}
+module.exports = app;
 

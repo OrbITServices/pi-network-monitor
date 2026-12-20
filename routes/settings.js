@@ -43,22 +43,32 @@ router.post('/advanced/test-email', requireWpPassword, async (req, res) => {
   }
 });
 
-function safeNext(value) {
-  const next=String(value||'');
-  return /^\/settings\/(advanced|wordpress|security|device-csv)(?:[?#].*)?$/.test(next) ? next : '/settings/advanced';
+function renderLogin(res, status, message, next) {
+  res.set('Cache-Control','no-store');
+  return res.status(status).render('admin-login', { layout:'login-layout',
+    title:'Dashboard Login', message, next:admin.safeNext(next) });
 }
 router.get('/login',(req,res)=>{
   res.set('Cache-Control','no-store');
-  if(admin.get(req)) return res.redirect(safeNext(req.query.next));
-  res.render('admin-login',{title:'Administrator Login',settings:getSettings(),message:'',next:safeNext(req.query.next)});
+  if(admin.get(req)) return res.redirect(admin.safeNext(req.query.next));
+  return renderLogin(res,200,'',req.query.next);
 });
 router.post('/login',(req,res)=>{
+  res.set('Cache-Control','no-store');
   if(!admin.sameOrigin(req)) return res.status(403).send('Invalid request origin.');
-  if(!login.verify(String(req.body.username||''),String(req.body.password||''))) {
-    return res.status(401).render('admin-login',{title:'Administrator Login',settings:getSettings(),message:'Incorrect username or password.',next:safeNext(req.body.next)});
+  const body=req.body || {};
+  const retry=admin.loginRetryAfter(req);
+  if(retry) {
+    res.set('Retry-After',String(retry));
+    return renderLogin(res,429,'Too many unsuccessful attempts. Try again in a few minutes.',body.next);
   }
+  if(!login.verify(String(body.username||''),String(body.password||''))) {
+    admin.failedLogin(req);
+    return renderLogin(res,401,'Incorrect username or password.',body.next);
+  }
+  admin.resetLoginAttempts(req);
   admin.create(req,res);
-  res.redirect(303,safeNext(req.body.next));
+  res.redirect(303,admin.safeNext(body.next));
 });
 router.post('/logout',requireWpPassword,(req,res)=>{
   admin.clear(req,res);
